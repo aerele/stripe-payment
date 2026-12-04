@@ -8,6 +8,7 @@ import frappe
 from frappe import _
 from frappe.integrations.utils import create_request_log
 from frappe.utils import cint
+from payment_core.gateway_accounts import get_gateway_account
 
 from stripe_payment.gateway.client import get_stripe_client, idempotency_key, to_minor_units
 from stripe_payment.gateway.customers import get_or_create_customer
@@ -101,14 +102,28 @@ def link_stripe_subscription(erpnext_subscription, stripe_subscription_id, strip
 		frappe.db.set_value("Subscription", erpnext_subscription, values, update_modified=False)
 
 
-def get_stripe_settings_for_gateway(payment_gateway_account):
-	"""Resolve a Payment Gateway Account name to its Stripe Settings doc.
+def get_plan_payment_gateway(plan_gateway):
+	"""The Payment Gateway a Subscription Plan's `payment_gateway` points to.
+
+	ERPNext develop links the Payment Gateway itself; version-16 links a
+	Payment Gateway Account row, which belongs to a gateway.
+	"""
+	if not plan_gateway:
+		return None
+	if frappe.db.exists("Payment Gateway", plan_gateway):
+		return plan_gateway
+	account = get_gateway_account(name=plan_gateway)
+	return account.gateway if account else None
+
+
+def get_stripe_settings_for_gateway(plan_gateway):
+	"""Resolve a Subscription Plan's `payment_gateway` to its Stripe Settings doc.
 
 	Walks the same chain as get_gateway_controller() in stripe_settings.py:
-	    Payment Gateway Account -> Payment Gateway -> Stripe Settings
-	Returns None when the account is not backed by Stripe Settings.
+	    Payment Gateway -> Stripe Settings
+	Returns None when the gateway is not backed by Stripe Settings.
 	"""
-	pg = frappe.db.get_value("Payment Gateway Account", payment_gateway_account, "payment_gateway")
+	pg = get_plan_payment_gateway(plan_gateway)
 	if not pg:
 		return None
 	gw = frappe.db.get_value("Payment Gateway", pg, ["gateway_settings", "gateway_controller"], as_dict=True)

@@ -3,16 +3,25 @@
 #
 # Unit tests for subscription helpers (mocked Stripe / DB).
 
+from unittest import skipUnless
 from unittest.mock import MagicMock, patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from payment_core.tests.gateway_account_utils import make_gateway_account
 
 from stripe_payment.gateway.subscriptions import (
 	find_erpnext_subscription,
+	get_plan_payment_gateway,
+	get_stripe_settings_for_gateway,
 	get_subscription_line_items,
 	link_stripe_subscription,
 )
+
+ERPNEXT_INSTALLED = "erpnext" in frappe.get_installed_apps()
+
+if ERPNEXT_INSTALLED:
+	from erpnext.tests.utils import BootStrapTestData
 
 
 class TestStripeSubscriptions(FrappeTestCase):
@@ -84,3 +93,45 @@ class TestStripeSubscriptions(FrappeTestCase):
 			url = get_payment_url(settings, reference_doctype="Payment Request", reference_docname="PR-1")
 		self.assertEqual(url, "https://checkout.stripe.com/pay")
 		create.assert_called_once()
+
+
+@skipUnless(ERPNEXT_INSTALLED, "Subscription Plan and gateway accounts ship with ERPNext")
+class TestPlanPaymentGateway(FrappeTestCase):
+	"""A Subscription Plan's `payment_gateway` holds the Payment Gateway on ERPNext
+	develop and a Payment Gateway Account row on version-16."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		# a new CI site has no company to hold the gateway account
+		if not frappe.db.get_value("Company", {}):
+			BootStrapTestData()
+		cls.company = frappe.db.get_value("Company", {}, "name")
+		abbr = frappe.db.get_value("Company", cls.company, "abbr")
+		cls.cash = f"Cash - {abbr}"
+
+	def _gateway(self):
+		gateway = f"_Test Stripe Plan {frappe.generate_hash(length=6)}"
+		frappe.get_doc({"doctype": "Payment Gateway", "gateway": gateway}).insert()
+		account_row = make_gateway_account(gateway, self.company, self.cash)
+		# set after the account: saving the gateway would validate this dynamic link,
+		# and no real Stripe Settings is needed
+		frappe.db.set_value(
+			"Payment Gateway",
+			gateway,
+			{"gateway_settings": "Stripe Settings", "gateway_controller": "_Test Stripe Account"},
+		)
+		return gateway, account_row
+
+	def test_plan_gateway_resolves_on_either_layout(self):
+		gateway, account_row = self._gateway()
+		self.assertEqual(get_plan_payment_gateway(gateway), gateway)
+		self.assertEqual(get_plan_payment_gateway(account_row), gateway)
+		self.assertIsNone(get_plan_payment_gateway("_Test missing account"))
+		self.assertIsNone(get_plan_payment_gateway(None))
+
+	def test_stripe_settings_found_for_the_plan_gateway(self):
+		gateway, _account_row = self._gateway()
+		with patch("stripe_payment.gateway.subscriptions.frappe.get_doc", return_value="settings") as get_doc:
+			self.assertEqual(get_stripe_settings_for_gateway(gateway), "settings")
+		get_doc.assert_called_once_with("Stripe Settings", "_Test Stripe Account")
