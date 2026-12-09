@@ -6,7 +6,7 @@
 from unittest import skipUnless
 from unittest.mock import MagicMock, patch
 
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from payment_core.mode import ledger_installed
 
 from stripe_payment.stripe.doctype.stripe_settings.stripe_settings import StripeSettings
@@ -22,7 +22,7 @@ def _row(provider_transaction_id="", checkout_url=""):
 
 
 @skipUnless(ledger_installed(), "ledger reconcile needs the shared Payment Transaction")
-class TestReconcileTransaction(FrappeTestCase):
+class TestReconcileTransaction(IntegrationTestCase):
 	def test_reconcile_uses_stored_session_id(self):
 		settings = object.__new__(StripeSettings)
 		with (

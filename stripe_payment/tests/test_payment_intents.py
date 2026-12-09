@@ -8,7 +8,7 @@ from unittest import skipUnless
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from payment_core.utils import settle_payment_request
 
 from stripe_payment.gateway.payment_intents import (
@@ -51,7 +51,7 @@ def _build_pr(outstanding=1000, status="Requested", reference_doctype="Sales Inv
 	return pr
 
 
-class TestPaymentIntents(FrappeTestCase):
+class TestPaymentIntents(IntegrationTestCase):
 	def _skip_without_erpnext(self):
 		if not frappe.db.table_exists("Payment Request"):
 			self.skipTest("settlement tests need ERPNext")

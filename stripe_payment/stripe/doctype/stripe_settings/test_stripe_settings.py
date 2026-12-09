@@ -6,7 +6,7 @@
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import get_url
 
 from stripe_payment.gateway.webhooks import WEBHOOK_SECRET_CACHE_KEY
@@ -15,7 +15,7 @@ from stripe_payment.stripe.doctype.stripe_settings.stripe_settings import (
 )
 
 
-class TestStripeSettings(FrappeTestCase):
+class TestStripeSettings(IntegrationTestCase):
 	def test_validate_transaction_currency_rejects_unsupported(self):
 		settings = frappe.new_doc("Stripe Settings")
 		settings.supported_currencies = ["USD", "INR"]

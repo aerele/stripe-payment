@@ -6,14 +6,14 @@
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from stripe_payment.gateway.checkout import create_checkout_session, finalize_checkout_session
 from stripe_payment.gateway.payment_intents import claim_integration_request
 from stripe_payment.gateway.references import ensure_payment_transaction
 
 
-class TestHostedCheckout(FrappeTestCase):
+class TestHostedCheckout(IntegrationTestCase):
 	def test_existing_payment_transaction_is_not_submitted_recursively(self):
 		settings = MagicMock()
 		settings.name = "GW-1"

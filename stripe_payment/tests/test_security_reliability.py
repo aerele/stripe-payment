@@ -6,7 +6,7 @@
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from stripe_payment.gateway.payment_intents import (
 	assert_intent_matches_reference,
@@ -15,7 +15,7 @@ from stripe_payment.gateway.payment_intents import (
 )
 
 
-class TestSecurityReliability(FrappeTestCase):
+class TestSecurityReliability(IntegrationTestCase):
 	"""Regression coverage for amount/ownership/claim guards."""
 
 	# --- PaymentIntent ownership ---

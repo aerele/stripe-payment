@@ -9,7 +9,7 @@ from unittest import skipUnless
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import flt
 from payment_core.mode import ledger_installed
 
@@ -27,7 +27,7 @@ def _make_note(title=None):
 
 
 @skipUnless(ledger_installed(), "shared ledger not installed (gateway-only site)")
-class TestResolverRoundTrip(FrappeTestCase):
+class TestResolverRoundTrip(IntegrationTestCase):
 	"""B1: a Stripe-created transaction's gateway string must resolve back to
 	the Stripe controller through payment_core — this is the path refunds,
 	reconciliation, and the success-page poll all take."""
@@ -79,7 +79,7 @@ class TestResolverRoundTrip(FrappeTestCase):
 
 
 @skipUnless(ledger_installed(), "shared ledger not installed (gateway-only site)")
-class TestGuestCheckoutSubmit(FrappeTestCase):
+class TestGuestCheckoutSubmit(IntegrationTestCase):
 	"""B3: a Guest Web Form payment must not throw PermissionError when the
 	transaction is submitted (initiate_transaction wraps it in elevated_user)."""
 
@@ -110,7 +110,7 @@ class TestGuestCheckoutSubmit(FrappeTestCase):
 
 
 @skipUnless(ledger_installed(), "shared ledger not installed (gateway-only site)")
-class TestPartialBalanceCheckout(FrappeTestCase):
+class TestPartialBalanceCheckout(IntegrationTestCase):
 	"""B4: a second checkout for a partially-paid reference must send the open
 	balance to Stripe, not the full total."""
 
@@ -166,7 +166,7 @@ class TestPartialBalanceCheckout(FrappeTestCase):
 
 
 @skipUnless(ledger_installed(), "shared ledger not installed (gateway-only site)")
-class TestWebhookLogMigration(FrappeTestCase):
+class TestWebhookLogMigration(IntegrationTestCase):
 	"""SF8: legacy Stripe Webhook Log rows are copied to Payment Webhook Log;
 	Received status maps to Failed (retriable), not Ignored."""
 
@@ -224,7 +224,7 @@ class TestWebhookLogMigration(FrappeTestCase):
 		self.assertEqual(migrated, "Failed")
 
 
-class TestERPNextSettlementPreservesChargedAmount(FrappeTestCase):
+class TestERPNextSettlementPreservesChargedAmount(IntegrationTestCase):
 	def setUp(self):
 		if not frappe.db.table_exists("Sales Invoice"):
 			self.skipTest("erpnext not installed")
@@ -313,7 +313,7 @@ class TestERPNextSettlementPreservesChargedAmount(FrappeTestCase):
 			settings.annotate_payment_entry.assert_called_once()
 
 
-class TestPaymentEntryDoubleReference(FrappeTestCase):
+class TestPaymentEntryDoubleReference(IntegrationTestCase):
 	def setUp(self):
 		if not frappe.db.table_exists("Sales Invoice"):
 			self.skipTest("erpnext not installed")
@@ -411,7 +411,7 @@ class TestPaymentEntryDoubleReference(FrappeTestCase):
 
 
 @skipUnless(ledger_installed(), "shared ledger not installed (gateway-only site)")
-class TestWebhookSweepRoundTrip(FrappeTestCase):
+class TestWebhookSweepRoundTrip(IntegrationTestCase):
 	"""B1: a Failed Payment Webhook Log written by handle_event must be picked
 	up by sweep_pending and end Processed; retry_failed must reach
 	process_webhook_log."""
@@ -559,7 +559,7 @@ class TestWebhookSweepRoundTrip(FrappeTestCase):
 
 
 @skipUnless(ledger_installed(), "shared ledger not installed (gateway-only site)")
-class TestOnPaymentAuthorizedOnce(FrappeTestCase):
+class TestOnPaymentAuthorizedOnce(IntegrationTestCase):
 	"""B2: a custom app's on_payment_authorized must fire exactly once and
 	the redirect must survive.
 

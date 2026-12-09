@@ -7,7 +7,7 @@ from unittest import skipUnless
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from payment_core.tests.gateway_account_utils import make_gateway_account
 
 from stripe_payment.gateway.subscriptions import (
@@ -24,7 +24,7 @@ if ERPNEXT_INSTALLED:
 	from erpnext.tests.utils import BootStrapTestData
 
 
-class TestStripeSubscriptions(FrappeTestCase):
+class TestStripeSubscriptions(IntegrationTestCase):
 	def test_get_subscription_line_items_requires_synced_price(self):
 		with (
 			patch(
@@ -96,7 +96,7 @@ class TestStripeSubscriptions(FrappeTestCase):
 
 
 @skipUnless(ERPNEXT_INSTALLED, "Subscription Plan and gateway accounts ship with ERPNext")
-class TestPlanPaymentGateway(FrappeTestCase):
+class TestPlanPaymentGateway(IntegrationTestCase):
 	"""A Subscription Plan's `payment_gateway` holds the Payment Gateway on ERPNext
 	develop and a Payment Gateway Account row on version-16."""
 

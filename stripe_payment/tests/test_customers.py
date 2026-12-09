@@ -6,7 +6,7 @@
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from stripe_payment.gateway.customers import (
 	get_or_create_customer,
@@ -15,7 +15,7 @@ from stripe_payment.gateway.customers import (
 )
 
 
-class TestStripeCustomers(FrappeTestCase):
+class TestStripeCustomers(IntegrationTestCase):
 	def test_get_or_create_reuses_cached_id(self):
 		client = MagicMock()
 		client.customers.retrieve.return_value = {"id": "cus_cached", "deleted": False}
