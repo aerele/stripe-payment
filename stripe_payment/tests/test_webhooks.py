@@ -6,13 +6,13 @@
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from stripe_payment.gateway.reconciliation import route_event
 from stripe_payment.gateway.webhooks import construct_event, handle_event
 
 
-class TestStripeWebhooks(FrappeTestCase):
+class TestStripeWebhooks(IntegrationTestCase):
 	def test_construct_event_missing_signature(self):
 		event, settings = construct_event(b"{}", None)
 		self.assertIsNone(event)
