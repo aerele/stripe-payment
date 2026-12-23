@@ -66,6 +66,7 @@ class TestStripeWebhooks(IntegrationTestCase):
 
 		endpoint_mod = importlib.import_module("stripe_payment.stripe.doctype.stripe_settings")
 		frappe.local.request = MagicMock()
+		frappe.local.request_ip = "127.0.0.1"
 		frappe.local.request.get_data.return_value = b"{}"
 		with (
 			patch.object(endpoint_mod, "construct_event", return_value=(None, None)),
@@ -82,6 +83,7 @@ class TestStripeWebhooks(IntegrationTestCase):
 
 		endpoint_mod = importlib.import_module("stripe_payment.stripe.doctype.stripe_settings")
 		frappe.local.request = MagicMock()
+		frappe.local.request_ip = "127.0.0.1"
 		frappe.local.request.get_data.return_value = b"{}"
 		settings = MagicMock(name="verified_settings")
 		event = {"id": "evt_ok", "type": "ping", "data": {"object": {}}}
