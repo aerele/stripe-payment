@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.rate_limiter import rate_limit
 from frappe.utils import call_hook_method, flt, get_url
 from payment_core.api.controllers import get_gateway_controller_name
 from payment_core.api.gateway import GatewayControllerMixin
@@ -464,7 +465,11 @@ def clear_api_key_cache():
 	clear_client_api_key_cache()
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+	methods=["GET"],
+	allow_guest=True,
+)
+@rate_limit(limit=30, seconds=60)
 def checkout_success(session_id: str, gateway: str):
 	"""Return landing for Hosted Checkout — verify the session, then redirect."""
 	return checkout.checkout_success(session_id, gateway)
